@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanya OmJin</title>
+    <link rel="icon" type="image/png" href="brain.png">
+    <style>
+/* Basic Reset & Font */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #ffffff;
+    color: #1f2328;
+    display: flex;
+    height: 100vh;
+    overflow: hidden; /* Prevent body scroll */
+}
+
+.container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- Sidebar --- */
+.sidebar {
+    width: 260px;
+    background-color: #f9f9f9; /* Slightly off-white */
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    height: 100%;
+    overflow-y: auto; /* Allow sidebar scrolling if content overflows */
+    transition: transform 0.3s ease;
+}
+
+.sidebar.collapsed {
+    transform: translateX(-100%);
+}
+
+.sidebar-toggle {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #666;
+    cursor: pointer;
+    padding: 5px;
+    z-index: 1000;
+}
+
+.sidebar-toggle:hover {
+    color: #333;
+}
+
+.sidebar-top {
+    padding: 10px 8px;
+    margin-bottom: 15px;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: flex-end; /* Align icons to right */
+    align-items: center;
+    margin-bottom: 15px;
+    height: 24px; /* Reserve space even if no left icon */
+}
+
+.sidebar-actions i {
+    font-size: 16px;
+    color: #666;
+    margin-left: 15px;
+    cursor: pointer;
+}
+.sidebar-actions i:hover {
+    color: #333;
+}
+
+
+.gpt-selector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 500;
+    padding: 8px 4px;
+    cursor: pointer;
+    position: relative;
+}
+
+.gpt-selector.active .model-dropdown {
+    display: block;
+}
+
+.gpt-selector span {
+   margin-right: 5px;
+}
+
+.gpt-selector i {
+    font-size: 12px;
+    color: #666;
+}
+
+.model-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    margin-top: 5px;
+}
+
+.model-option {
+    padding: 15px 25px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.model-option:last-child {
+    border-bottom: none;
+}
+
+.model-option:hover {
+    background-color: #f9f9f9;
+}
+
+.model-option.selected {
+    background-color: #f0f8ff;
+}
+
+.model-name {
+    font-weight: 500;
+    font-size: 16px;
+}
+
+.model-provider {
+    font-size: 14px;
+    color: #666;
+    margin-top: 5px;
+}
+
+.sidebar-nav,
+.sidebar-section {
+    margin-bottom: 15px;
+    padding: 0 8px;
+}
+
+.sidebar-nav ul,
+.sidebar-section ul {
+    list-style: none;
+}
+
+.sidebar-nav li a,
+.sidebar-section li a {
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar-nav li a:hover,
+.sidebar-section li a:hover {
+    background-color: #eee;
+}
+
+.sidebar-nav li a i,
+.sidebar-section li a i {
+    margin-right: 12px;
+    font-size: 16px;
+    width: 20px; /* Ensure consistent icon alignment */
+    text-align: center;
+    color: #555; /* Icon color */
+}
+
+.section-title {
+    font-size: 12px;
+    color: #666;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 12px; /* Align with link text */
+    font-weight: 500;
+}
+
+.chat-history li a {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    padding: 6px 12px; /* Slightly smaller padding for history */
+}
+.chat-history li a:hover {
+     background-color: #eee;
+}
+
+.sidebar-bottom {
+    margin-top: auto; /* Pushes this section to the bottom */
+    padding: 10px 8px 5px 8px; /* Add some padding at the very bottom */
+    border-top: 1px solid #e0e0e0;
+}
+
+.new-chat-item a {
+    display: block;
+    padding: 9px 12px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+     transition: background-color 0.2s ease;
+}
+.new-chat-item a:hover {
+    background-color: #eee;
+}
+
+
+.view-plans {
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    text-decoration: none;
+    color: #333;
+    border-radius: 6px;
+     transition: background-color 0.2s ease;
+}
+.view-plans:hover {
+    background-color: #eee;
+}
+
+.view-plans i {
+    margin-right: 12px;
+    font-size: 18px;
+     color: #555;
+}
+
+.view-plans div {
+    display: flex;
+    flex-direction: column;
+}
+
+.view-plans span {
+    font-size: 14px;
+}
+
+.view-plans small {
+    font-size: 11px;
+    color: #777;
+}
+
+
+/* --- Main Content --- */
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: #fff;
+    position: relative; /* Add relative positioning */
+    transition: margin-left 0.3s ease;
+}
+
+.main-content.expanded {
+    margin-left: -260px;
+}
+
+.main-content.expanded .main-header {
+    left: -260px; /* Adjust header position saat sidebar collapsed */
+}
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background-color: transparent; /* Buat header transparan */
+    position: absolute; /* Floating header */
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100; /* Pastikan di atas chat */
+}
+
+.model-selector-container {
+    margin-right: auto; /* Push other elements to the right */
+}
+
+.main-header .gpt-selector {
+    font-size: 15px;
+    padding: 10px 20px;
+    background-color: #f0f0f0;
+    border: 1px solid #dcdcdc;
+    border-radius: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    max-width: 350px;
+    color: #333;
+}
+
+.main-header .gpt-selector:hover {
+    background-color: #e5e5e5;
+}
+
+.main-header .gpt-selector span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 8px;
+}
+
+.main-header .model-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 350px;
+    margin-top: 10px;
+    z-index: 1000;
+}
+
+.temp-button {
+    background-color: #f0f0f0;
+    border: 1px solid #dcdcdc;
+    border-radius: 15px;
+    padding: 5px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: #333;
+    margin-left: 15px;
+    margin-right: 15px;
+}
+
+.temp-button:hover {
+    background-color: #e5e5e5;
+}
+
+.temp-button i {
+    margin-right: 6px;
+    font-size: 12px;
+}
+
+.usage-indicator {
+    background-color: #f0f0f0;
+    border: 1px solid #dcdcdc;
+    border-radius: 15px;
+    padding: 5px 12px;
+    font-size: 13px;
+    margin-right: 15px;
+    color: #333;
+}
+
+.usage-indicator .superscript {
+    font-size: 9px;
+    vertical-align: super;
+    margin-left: -2px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    background-color: #000; /* Black background like PLUS */
+    color: #fff;
+    padding: 2px 8px 2px 2px; /* Adjust padding */
+    border-radius: 15px; /* Make it pill-shaped */
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.user-profile img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    margin-right: 6px;
+    border: 1px solid #555; /* Slight border */
+    object-fit: cover; /* Ensure image covers the circle */
+}
+
+
+.content-center {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.content-center.chat-active {
+    justify-content: flex-start;
+    padding: 0; /* Hilangkan padding agar chat menggunakan ruang penuh */
+    padding-bottom: 120px; /* Kurangi padding bawah karena input box sudah lebih dekat ke bawah */
+    align-items: center; /* Kembalikan chat ke tengah */
+}
+
+.content-center h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 30px;
+}
+
+.prompt-container {
+    width: 100%;
+    max-width: 800px;
+    background-color: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    margin-top: 20px;
+    z-index: 10;
+}
+
+.prompt-container.fixed {
+    position: fixed;
+    bottom: 20px; /* Turunkan ke bawah agar menempel dasar */
+    left: calc(50% + 130px); /* Adjust for sidebar (260px/2) */
+    transform: translateX(-50%);
+    width: calc(100% - 280px); /* Slightly wider */
+    max-width: 800px; /* Increased max-width */
+    z-index: 1000; /* Pastikan di atas konten lain */
+}
+
+.prompt-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.prompt-input-wrapper input[type="text"] {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    padding: 10px 45px 10px 10px; /* Make space for mic button */
+    background-color: transparent;
+    color: #333;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    min-height: 24px;
+    max-height: 200px;
+    overflow-y: auto;
+    resize: none;
+}
+
+.prompt-input-wrapper input[type="text"]::placeholder {
+    color: #999;
+}
+
+.mic-button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: #000;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+}
+.mic-button:hover {
+    background-color: #333;
+}
+
+.prompt-actions {
+    display: flex;
+    align-items: center;
+}
+
+.action-btn {
+    background-color: #f7f7f7;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-right: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: #333;
+     transition: background-color 0.2s ease;
+}
+.action-btn:hover {
+    background-color: #eee;
+}
+
+.action-btn i {
+    margin-right: 6px;
+    font-size: 14px;
+    color: #555;
+}
+
+.attach-btn i {
+    margin-right: 0; /* No text for attach button */
+}
+
+.more-btn {
+    margin-left: auto; /* Push more button to the right */
+    margin-right: 0;
+}
+.more-btn i {
+    margin-right: 0;
+}
+
+
+.main-footer {
+    text-align: center;
+    padding: 15px 25px;
+    font-size: 12px;
+    color: #666;
+    position: relative; /* For positioning help button */
+    border-top: 1px solid #e0e0e0; /* Optional: subtle border */
+}
+
+.help-button {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #666;
+    cursor: pointer;
+}
+.help-button:hover {
+    color: #333;
+}
+
+/* Scrollbar styling (optional, for webkit browsers) */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: #bbb;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 0; /* Hilangkan semua margin */
+    overflow-y: auto;
+    max-height: calc(100vh - 220px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    height: 0;
+    transition: all 0.3s ease;
+    padding-bottom: 100px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Menyembunyikan scrollbar untuk Chrome, Safari dan Opera */
+.chat-container::-webkit-scrollbar {
+    display: none;
+}
+
+.chat-container.active {
+    opacity: 1;
+    height: auto;
+    max-height: calc(100vh - 120px); /* Kurangi offset karena input box lebih dekat ke bawah */
+    margin-top: 0; /* Hilangkan margin atas karena header sudah transparan */
+    padding-top: 10px; /* Tambahkan sedikit padding atas */
+}
+
+.message {
+    display: flex;
+    margin-bottom: 5px; /* Kurangi margin-bottom dari 10px menjadi 5px */
+    animation: fadeIn 0.3s ease;
+}
+
+.message-user {
+    justify-content: flex-end;
+}
+
+.message-content {
+    padding: 12px 20px;
+    border-radius: 16px;
+    max-width: 90%;
+    word-wrap: break-word;
+    line-height: 1.6; /* Tambahkan line-height untuk jarak antar baris yang lebih lebar */
+    position: relative; /* Untuk positioning icon copy */
+}
+
+.message-user .message-content {
+    background-color: #e6f2ff;
+    color: #333;
+    border-top-right-radius: 4px;
+}
+
+.message-ai .message-content {
+    background-color: transparent; /* Buat bubble AI transparan */
+    color: #333;
+    border-top-left-radius: 4px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.typing-indicator {
+    display: inline-block;
+    width: 50px;
+    text-align: center;
+}
+
+.typing-indicator span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #aaa;
+    border-radius: 50%;
+    animation: typing 1s infinite ease-in-out;
+    margin: 0 2px;
+}
+
+.typing-indicator span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Markdown styling */
+.message-content strong {
+    font-weight: bold;
+}
+
+.message-content em {
+    font-style: italic;
+}
+
+.message-content code {
+    font-family: monospace;
+    background-color: #f0f0f0;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+.message-content pre {
+    background-color: #f0f0f0;
+    padding: 10px;
+    border-radius: 5px;
+    overflow-x: auto;
+    margin: 10px 0;
+}
+
+.message-content pre code {
+    background-color: transparent;
+    padding: 0;
+}
+
+.message-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    table-layout: auto;
+}
+
+.message-content thead th {
+    background: #f7f7f7;
+}
+
+.message-content th, .message-content td {
+    border: 1px solid #ddd;
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+.message-content a {
+    color: #0366d6;
+    text-decoration: none;
+}
+
+.message-content a:hover {
+    text-decoration: underline;
+}
+
+.message-content ul, .message-content ol {
+    margin: 0 0 0 20px; /* Hilangkan margin atas dan bawah untuk spacing yang lebih rapat */
+}
+
+.message-content li {
+    margin: 0; /* Hilangkan margin pada list item */
+    padding: 0; /* Hilangkan padding pada list item */
+}
+
+.message-content blockquote {
+    border-left: 3px solid #ddd;
+    padding-left: 10px;
+    color: #666;
+    margin: 10px 0;
+}
+
+.message-content h1, .message-content h2, .message-content h3, 
+.message-content h4, .message-content h5, .message-content h6 {
+    margin: 0 0 5px 0; /* Kurangi margin untuk spacing yang lebih rapat */
+}
+
+/* Copy icon styling */
+.copy-icon {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 16px;
+    height: 16px;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+    font-size: 10px;
+    color: #666;
+}
+
+.message-content:hover .copy-icon {
+    opacity: 1;
+}
+
+.copy-icon:hover {
+    background-color: rgba(0, 0, 0, 0.2);
+    color: #333;
+}
+
+.copy-icon.copied {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.message-content h1 { font-size: 1.6em; }
+.message-content h2 { font-size: 1.4em; }
+.message-content h3 { font-size: 1.2em; }
+.message-content h4 { font-size: 1.1em; }
+
+/* Horizontal rule untuk markdown --- */
+.message-content hr {
+    border: none;
+    height: 1px;
+    background-color: #ddd;
+    margin: 12px 0;
+}
+
+/* Add styles for chat history active session */
+.sidebar-nav li a.active,
+.sidebar-section li a.active {
+    background-color: #e0e0e0;
+}
+
+#chat-input.disabled {
+    background-color: #f5f5f5;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.prompt-input-wrapper.disabled::after {
+    content: "";
+    position: absolute;
+    right: 50px; /* Adjust position untuk tidak clash dengan mic button */
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid #e0e0e0;
+    border-top: 2px solid #666;
+    border-radius: 50%;
+    animation: spin-input 1s linear infinite;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.prompt-input-wrapper.disabled::after:hover {
+    border-color: #ff4c4c;
+    border-top-color: #ff4c4c;
+}
+
+@keyframes spin-input {
+    0% { transform: translateY(-50%) rotate(0deg); }
+    100% { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Cancel button dihapus, sekarang menggunakan loading spinner yang clickable */
+
+/* Tambahkan style untuk textarea */
+.prompt-input-wrapper textarea {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    padding: 12px 45px 12px 15px;
+    background-color: transparent;
+    color: #333;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    height: 48px;
+    max-height: 48px;
+    overflow-y: auto;
+    resize: none;
+    font-family: inherit;
+    width: 100%;
+}
+
+/* Styling untuk scrollbar textarea */
+.prompt-input-wrapper textarea::-webkit-scrollbar {
+    width: 6px;
+}
+
+.prompt-input-wrapper textarea::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.prompt-input-wrapper textarea::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+.prompt-input-wrapper textarea::-webkit-scrollbar-thumb:hover {
+    background: #bbb;
+}
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <button class="sidebar-toggle">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-header">
+                    <div class="sidebar-actions">
+                        <i class="fas fa-plus"></i>
+                        <i class="fas fa-cog"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <ul>
+                    <li class="new-chat-item">
+                        <a href="#"><i class="fas fa-plus"></i> New chat</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-title">Recent</div>
+                <ul class="chat-history">
+                    <!-- Placeholder chat history dihapus -->
+                </ul>
+            </div>
+
+            <div class="sidebar-bottom">
+                <!-- Hapus bagian upgrade plan -->
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="main-header">
+                <div class="model-selector-container">
+                    <div class="gpt-selector">
+                        <span>DeepSeek R1 (Free)</span>
+                        <i class="fas fa-chevron-down"></i>
+                        <div class="model-dropdown">
+                            <div class="model-option" data-model="openai/gpt-5-chat" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">GPT-5 Chat</span>
+                                <span class="model-provider">OpenRouter</span>
+                            </div>
+                            <div class="model-option" data-model="deepseek/deepseek-chat-v3-0324" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">DeepSeek V3 0324</span>
+                                <span class="model-provider">DeepSeek</span>
+                            </div>
+                            <div class="model-option" data-model="google/gemini-2.5-flash" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">Gemini 2.5 Flash</span>
+                                <span class="model-provider">Google</span>
+                            </div>
+                            <div class="model-option" data-model="anthropic/claude-sonnet-4" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">Claude Sonnet 4</span>
+                                <span class="model-provider">Anthropic</span>
+                            </div>
+                            <div class="model-option" data-model="google/gemini-2.5-pro-exp-03-25:free" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">Gemini Pro 2.5 (Free)</span>
+                                <span class="model-provider">Google</span>
+                            </div>
+                            <div class="model-option" data-model="meta-llama/llama-3.3-70b-instruct" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">Llama 3.3 70B Instruct</span>
+                                <span class="model-provider">Meta</span>
+                            </div>
+                            <div class="model-option selected" data-model="deepseek/deepseek-r1:free" data-provider="openrouter" data-api-key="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">
+                                <span class="model-name">DeepSeek R1 (Free)</span>
+                                <span class="model-provider">DeepSeek</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-center">
+                <h1 id="welcome-heading">Tanya apa saja ke OmJin! 🧠</h1>
+                <div id="chat-container" class="chat-container">
+                    <!-- Pesan-pesan chat akan ditampilkan di sini -->
+                </div>
+                <div class="prompt-container">
+                    <div class="prompt-input-wrapper">
+                        <textarea id="chat-input" placeholder="Tanya ke OmJin..." rows="1"></textarea>
+                        <button class="mic-button">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <div class="prompt-actions">
+                        <button class="action-btn attach-btn">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button class="action-btn more-btn">
+                            <i class="fas fa-ellipsis"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-footer">
+                Large Language Model can make mistakes. Verify important information.
+                <button class="help-button">
+                    <i class="fas fa-question-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Model selector functionality
+            const gptSelector = document.querySelector('.gpt-selector');
+            const selectorText = gptSelector.querySelector('span');
+            const modelDropdown = document.querySelector('.model-dropdown');
+            const modelOptions = document.querySelectorAll('.model-option');
+            const chatInput = document.getElementById('chat-input');
+            const chatContainer = document.getElementById('chat-container');
+            const chatHistoryList = document.querySelector('.chat-history');
+            const welcomeHeading = document.getElementById('welcome-heading');
+            const contentCenter = document.querySelector('.content-center');
+            const promptContainer = document.querySelector('.prompt-container');
+            const newChatLink = document.querySelector('.new-chat-item a');
+            
+            // State untuk melacak apakah AI sedang streaming respons
+            let isStreaming = false;
+            // Auto-scroll hanya jika user berada dekat bagian bawah
+            let autoScrollEnabled = true;
+            
+            // CSS loading spinner sudah didefinisikan di static CSS
+            
+            // State untuk menyimpan reader untuk pembatalan
+            let currentReader = null;
+            // Pantau scroll user: matikan auto-scroll jika user menjauh dari bawah
+            function updateAutoScrollFlag() {
+                if (!chatContainer) return;
+                const thresholdPx = 80; // toleransi jarak dari bawah
+                const distanceFromBottom = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight;
+                autoScrollEnabled = distanceFromBottom <= thresholdPx;
+            }
+
+            chatContainer.addEventListener('scroll', updateAutoScrollFlag);
+
+            
+            // Handler untuk cancel via loading spinner click
+            const promptInputWrapper = document.querySelector('.prompt-input-wrapper');
+            promptInputWrapper.addEventListener('click', function(e) {
+                // Hanya handle click pada loading spinner (saat input disabled)
+                if (promptInputWrapper.classList.contains('disabled')) {
+                    // Batalkan streaming yang sedang berlangsung
+                    if (currentReader) {
+                        try {
+                            currentReader.cancel();
+                            console.log('Streaming cancelled by user');
+                        } catch (e) {
+                            console.error('Error canceling stream:', e);
+                        }
+                        currentReader = null;
+                    }
+                    
+                    // Tambahkan pesan ke chat bahwa respons dibatalkan
+                    const cancelledMessage = document.createElement('div');
+                    cancelledMessage.className = 'message message-system';
+                    cancelledMessage.innerHTML = '<div class="message-content"><em>Respons dibatalkan oleh pengguna</em></div>';
+                    chatContainer.appendChild(cancelledMessage);
+                    
+                    // Aktifkan kembali input
+                    toggleChatInput(true);
+                    
+                    // Scroll ke bawah
+                    scrollToBottom();
+                }
+            });
+            
+            // Fungsi untuk mengaktifkan/menonaktifkan input chat
+            function toggleChatInput(enable) {
+                isStreaming = !enable;
+                
+                if (enable) {
+                    chatInput.disabled = false;
+                    chatInput.classList.remove('disabled');
+                    chatInput.parentElement.classList.remove('disabled');
+                    chatInput.placeholder = "Tanya ke OmJin...";
+                    // Autofocus ke chat input agar user bisa langsung menulis follow-up
+                    requestAnimationFrame(() => {
+                        chatInput.focus({ preventScroll: true });
+                        const len = chatInput.value.length;
+                        try { chatInput.setSelectionRange(len, len); } catch (e) {}
+                    });
+                    
+                    // Pastikan reader sudah ditutup
+                    if (currentReader) {
+                        try {
+                            currentReader.cancel();
+                        } catch (e) {
+                            console.error('Error canceling reader:', e);
+                        }
+                        currentReader = null;
+                    }
+                } else {
+                    chatInput.disabled = true;
+                    chatInput.classList.add('disabled');
+                    chatInput.parentElement.classList.add('disabled');
+                    chatInput.placeholder = "Tanya ke OmJin...";
+                }
+            }
+            
+            // Session management
+            let chatSessions = JSON.parse(localStorage.getItem('chatSessions')) || [];
+            let currentSessionId = localStorage.getItem('currentSessionId');
+            let currentSession = null;
+            
+            // Update chat history sidebar
+            updateChatHistorySidebar();
+            
+            // New chat button
+            newChatLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Cek apakah current session sudah digunakan
+                if (currentSession && (!currentSession.messages || currentSession.messages.length === 0)) {
+                    // Jika chat belum digunakan, jangan buat session baru
+                    // Tampilkan feedback visual
+                    showNewChatWarning();
+                    return;
+                }
+                
+                createNewSession();
+            });
+            
+            // Check localStorage for saved model preference
+            let savedModel = localStorage.getItem('selectedModel');
+            let savedProvider = localStorage.getItem('selectedProvider');
+            let savedApiKey = localStorage.getItem('selectedApiKey');
+            let savedModelName = localStorage.getItem('selectedModelName');
+            
+            // Sanitasi preferensi hanya jika model adalah GPT-5 lama (bukan gpt-5-chat)
+            if (
+                (savedModel && /(^|\b)gpt-5$|(^|\b)gpt-5\s/i.test(savedModel)) && !/gpt-5-chat/i.test(savedModel) ||
+                (savedModelName && /(^|\b)GPT-5$|(^|\b)GPT-5\s/i.test(savedModelName)) && !/GPT-5 Chat/i.test(savedModelName)
+            ) {
+                localStorage.removeItem('selectedModel');
+                localStorage.removeItem('selectedProvider');
+                localStorage.removeItem('selectedApiKey');
+                localStorage.removeItem('selectedModelName');
+                savedModel = null;
+                savedProvider = null;
+                savedApiKey = null;
+                savedModelName = null;
+            }
+            
+            // Active model storage - default ke DeepSeek R1 (Free) atau saved preference
+            let activeModel = {
+                id: savedModel || 'deepseek/deepseek-r1:free',
+                provider: savedProvider || 'openrouter',
+                apiKey: savedApiKey || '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'
+            };
+            
+            // Update UI to reflect saved model if exists
+            if (savedModel && savedModelName) {
+                selectorText.textContent = savedModelName;
+                
+                // Update the selected class in dropdown
+                modelOptions.forEach(option => {
+                    const modelId = option.getAttribute('data-model');
+                    if (modelId === savedModel) {
+                        // Remove selected class from all options
+                        modelOptions.forEach(opt => opt.classList.remove('selected'));
+                        // Add selected class to the saved option
+                        option.classList.add('selected');
+                    }
+                });
+            }
+            
+            // Chat input event listener
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    if (e.shiftKey) {
+                        // Shift+Enter: Biarkan default behavior (new line)
+                        return;
+                    } else {
+                        // Enter tanpa Shift: Kirim pesan
+                        e.preventDefault(); // Prevent default new line
+                        
+                        if (this.value.trim() !== '' && !isStreaming) {
+                            // Gunakan value langsung tanpa trim() untuk mempertahankan format
+                            const message = this.value;
+                            this.value = '';
+                            
+                            // Add user message to current session
+                            if (!currentSession.messages) {
+                                currentSession.messages = [];
+                            }
+                            
+                            // If this is the first message, set temporary title
+                            if (currentSession.messages.length === 0) {
+                                currentSession.title = 'New Chat'; // Temporary title
+                                updateChatHistorySidebar();
+                            }
+                            
+                            currentSession.messages.push({
+                                role: 'user',
+                                content: message
+                            });
+                            
+                            // Save session to localStorage
+                            saveSessions();
+                            
+                            // Add user message to chat UI
+                            addMessageToUI(message, 'user');
+                            
+                            // Send message to AI
+                            sendMessageToAI(message);
+                        }
+                    }
+                }
+            });
+            
+            // Toggle dropdown on click
+            gptSelector.addEventListener('click', function(e) {
+                gptSelector.classList.toggle('active');
+                e.stopPropagation();
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                gptSelector.classList.remove('active');
+            });
+            
+            // Handle model selection
+            modelOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    // Remove selected class from all options
+                    modelOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Update selector text
+                    const modelName = this.querySelector('.model-name').textContent;
+                    selectorText.textContent = modelName;
+                    
+                    // Store selected model data
+                    activeModel = {
+                        id: this.getAttribute('data-model'),
+                        provider: this.getAttribute('data-provider'),
+                        apiKey: this.getAttribute('data-api-key')
+                    };
+                    
+                    // Save to localStorage
+                    localStorage.setItem('selectedModel', activeModel.id);
+                    localStorage.setItem('selectedProvider', activeModel.provider);
+                    localStorage.setItem('selectedApiKey', activeModel.apiKey);
+                    localStorage.setItem('selectedModelName', modelName);
+                    
+                    console.log(`Selected model: ${activeModel.id} (${activeModel.provider})`);
+                    
+                    // Close the dropdown
+                    gptSelector.classList.remove('active');
+                    e.stopPropagation();
+                });
+            });
+            
+            // Functions for chat history management
+            function createNewSession() {
+                // Cleanup empty sessions first
+                cleanupEmptySessions();
+                
+                // Generate a new session ID
+                const sessionId = 'session_' + Date.now();
+                
+                // Create new session object
+                currentSession = {
+                    id: sessionId,
+                    title: 'New Chat',
+                    timestamp: Date.now(),
+                    messages: []
+                };
+                
+                // Add to sessions array
+                chatSessions.unshift(currentSession); // Add to beginning
+                
+                // Limit to last 10 sessions
+                if (chatSessions.length > 10) {
+                    chatSessions = chatSessions.slice(0, 10);
+                }
+                
+                // Save to localStorage
+                currentSessionId = sessionId;
+                localStorage.setItem('currentSessionId', currentSessionId);
+                saveSessions();
+                
+                // Update the sidebar
+                updateChatHistorySidebar();
+                
+                // Clear the chat UI
+                chatContainer.innerHTML = '';
+                
+                // Reset the UI to the welcome state
+                welcomeHeading.style.display = '';
+                contentCenter.classList.remove('chat-active');
+                chatContainer.classList.remove('active');
+                promptContainer.classList.remove('fixed');
+
+                // Autofocus ke chat input agar bisa langsung mengetik
+                requestAnimationFrame(() => {
+                    try {
+                        chatInput.focus({ preventScroll: true });
+                        const len = chatInput.value.length;
+                        chatInput.setSelectionRange(len, len);
+                    } catch (e) {}
+                });
+            }
+            
+            function cleanupEmptySessions() {
+                // Hapus semua session yang tidak memiliki messages atau hanya memiliki title "New Chat"
+                chatSessions = chatSessions.filter(session => {
+                    return session.messages && session.messages.length > 0;
+                });
+                saveSessions();
+            }
+            
+            // Cleanup dan buat session baru saat startup
+            cleanupEmptySessions();
+            createNewSession();
+            
+            function findSessionById(sessionId) {
+                return chatSessions.find(session => session.id === sessionId);
+            }
+            
+            function saveSessions() {
+                localStorage.setItem('chatSessions', JSON.stringify(chatSessions));
+            }
+            
+            function loadSession(session) {
+                // Update current session
+                currentSession = session;
+                currentSessionId = session.id;
+                localStorage.setItem('currentSessionId', currentSessionId);
+                
+                // Clear current chat
+                chatContainer.innerHTML = '';
+                
+                // Load messages into chat
+                if (session.messages && session.messages.length > 0) {
+                    // Hide welcome heading and activate chat UI
+                    welcomeHeading.style.display = 'none';
+                    contentCenter.classList.add('chat-active');
+                    chatContainer.classList.add('active');
+                    promptContainer.classList.add('fixed');
+                    
+                    // Add all messages to the UI
+                    session.messages.forEach(msg => {
+                        addMessageToUI(msg.content, msg.role);
+                    });
+                    
+                    // Scroll to bottom jika diizinkan
+                    if (autoScrollEnabled) {
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    }
+                } else {
+                    // If no messages, show welcome heading
+                    welcomeHeading.style.display = '';
+                    contentCenter.classList.remove('chat-active');
+                    chatContainer.classList.remove('active');
+                    promptContainer.classList.remove('fixed');
+
+                    // Autofocus ke chat input saat sesi kosong
+                    requestAnimationFrame(() => {
+                        try {
+                            chatInput.focus({ preventScroll: true });
+                            const len = chatInput.value.length;
+                            chatInput.setSelectionRange(len, len);
+                        } catch (e) {}
+                    });
+                }
+                
+                // Update sidebar active state
+                updateChatHistorySidebar();
+            }
+            
+            function updateChatHistorySidebar() {
+                // Clear the existing items
+                chatHistoryList.innerHTML = '';
+                
+                // Add each session to the list
+                chatSessions.forEach(session => {
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    
+                    // Add active class if this is the current session
+                    if (session.id === currentSessionId) {
+                        a.classList.add('active');
+                    }
+                    
+                    // Create icon
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-message';
+                    a.appendChild(icon);
+                    
+                    // Add title as text
+                    a.appendChild(document.createTextNode(' ' + session.title));
+                    
+                    // Add click handler
+                    a.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        loadSession(session);
+                    });
+                    
+                    li.appendChild(a);
+                    chatHistoryList.appendChild(li);
+                });
+            }
+            
+            function scrollToBottom() {
+                if (!autoScrollEnabled) return; // jangan paksa scroll jika user menjauh dari bawah
+                // Force scroll dengan timeout untuk memastikan render selesai
+                setTimeout(() => {
+                    if (!autoScrollEnabled) return;
+                    chatContainer.scrollTop = chatContainer.scrollHeight + 2000;
+                    // Double check scroll setelah 300ms
+                    setTimeout(() => {
+                        if (!autoScrollEnabled) return;
+                        chatContainer.scrollTop = chatContainer.scrollHeight + 2000;
+                    }, 300);
+                }, 100);
+            }
+            
+            function showNewChatWarning() {
+                // Tampilkan warning singkat di new chat button
+                const originalText = newChatLink.innerHTML;
+                newChatLink.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Chat belum digunakan';
+                newChatLink.style.color = '#ff6b6b';
+                newChatLink.style.backgroundColor = '#fff0f0';
+                
+                // Kembalikan ke normal setelah 2 detik
+                setTimeout(() => {
+                    newChatLink.innerHTML = originalText;
+                    newChatLink.style.color = '';
+                    newChatLink.style.backgroundColor = '';
+                }, 2000);
+            }
+            
+            async function generateAITitle() {
+                try {
+                    // Buat prompt khusus untuk generate judul
+                    const messages = [
+                        {
+                            role: "system",
+                            content: "Buatkan judul chat yang singkat (maksimal 4-6 kata) berdasarkan percakapan. Hanya berikan judulnya saja tanpa penjelasan tambahan."
+                        },
+                        {
+                            role: "user",
+                            content: `User: "${currentSession.messages[0].content}"\n\nAI: "${currentSession.messages[1].content}"`
+                        }
+                    ];
+                    
+                    // Tentukan URL dan headers berdasarkan provider untuk generate title
+                    let apiUrl, headers;
+                    if (activeModel.provider === 'openai') {
+                        apiUrl = 'https://api.openai.com/v1/chat/completions';
+                        headers = {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${activeModel.apiKey}`
+                        };
+                    } else {
+                        apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
+                        headers = {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${activeModel.apiKey}`,
+                            'HTTP-Referer': window.location.href,
+                            'X-Title': 'Tanya OmJin'
+                        };
+                    }
+                    
+                    // Request untuk generate title menggunakan model aktif
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: headers,
+                        body: JSON.stringify({
+                            model: activeModel.id,
+                            messages: messages,
+                            max_tokens: 20 // Batasi token untuk judul singkat
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        const aiTitle = data.choices[0].message.content.trim();
+                        
+                        // Update session title
+                        currentSession.title = aiTitle;
+                        saveSessions();
+                        updateChatHistorySidebar();
+                        
+                        console.log('AI Generated Title:', aiTitle);
+                    }
+                } catch (error) {
+                    console.error('Error generating AI title:', error);
+                    // Fallback ke user message jika gagal
+                    currentSession.title = currentSession.messages[0].content.length > 30 
+                        ? currentSession.messages[0].content.substring(0, 27) + '...' 
+                        : currentSession.messages[0].content;
+                    saveSessions();
+                    updateChatHistorySidebar();
+                }
+            }
+            
+            function addMessageToUI(content, sender) {
+                // Hide welcome heading when first message is sent
+                if (welcomeHeading && welcomeHeading.style.display !== 'none') {
+                    welcomeHeading.style.display = 'none';
+                    contentCenter.classList.add('chat-active');
+                    chatContainer.classList.add('active');
+                    promptContainer.classList.add('fixed');
+                    
+                    // Force layout recalculation
+                    setTimeout(() => {
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                        window.scrollTo(0, 0);
+                    }, 50);
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message message-${sender}`;
+                
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content';
+                
+                // Jika pengirim adalah AI, konversi markdown ke HTML
+                if (sender === 'ai') {
+                    messageContent.innerHTML = parseMarkdown(content);
+                } else {
+                    // Gunakan pre-wrap untuk mempertahankan format teks
+                    messageContent.style.whiteSpace = 'pre-wrap';
+                    messageContent.textContent = content;
+                }
+                
+                // Tambahkan icon copy untuk semua pesan (user dan AI)
+                const copyIcon = document.createElement('div');
+                copyIcon.className = 'copy-icon';
+                copyIcon.innerHTML = '<i class="fas fa-copy"></i>';
+                copyIcon.title = 'Copy message';
+                
+                // Event listener untuk copy functionality
+                copyIcon.addEventListener('click', function() {
+                    const textToCopy = content;
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        // Ubah icon sementara untuk feedback
+                        copyIcon.innerHTML = '<i class="fas fa-check"></i>';
+                        copyIcon.classList.add('copied');
+                        
+                        // Kembalikan icon setelah 2 detik
+                        setTimeout(() => {
+                            copyIcon.innerHTML = '<i class="fas fa-copy"></i>';
+                            copyIcon.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                        // Fallback untuk browser yang tidak support clipboard API
+                        const textArea = document.createElement('textarea');
+                        textArea.value = textToCopy;
+                        document.body.appendChild(textArea);
+                        textArea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                        
+                        // Feedback visual
+                        copyIcon.innerHTML = '<i class="fas fa-check"></i>';
+                        copyIcon.classList.add('copied');
+                        setTimeout(() => {
+                            copyIcon.innerHTML = '<i class="fas fa-copy"></i>';
+                            copyIcon.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                
+                messageContent.appendChild(copyIcon);
+                messageDiv.appendChild(messageContent);
+                chatContainer.appendChild(messageDiv);
+                
+                // Hapus spacer sebelumnya jika ada
+                const existingSpacers = chatContainer.querySelectorAll('.chat-spacer');
+                existingSpacers.forEach(spacer => spacer.remove());
+                
+                // Tambahkan spacer baru hanya di akhir percakapan
+                // Jika pesan saat ini dari AI (bukan dari user), tambahkan spacer
+                if (sender === 'ai') {
+                    const spacerDiv = document.createElement('div');
+                    spacerDiv.style.height = '60px';
+                    spacerDiv.style.width = '1px';
+                    spacerDiv.className = 'chat-spacer';
+                    chatContainer.appendChild(spacerDiv);
+                }
+                
+                // Gunakan fungsi scrollToBottom
+                scrollToBottom();
+            }
+            
+            async function sendMessageToAI(message) {
+                // Disable chat input while streaming
+                toggleChatInput(false);
+                
+                addTypingIndicator();
+                
+                try {
+                    // Create a new message div
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message message-ai';
+                    
+                    const messageContent = document.createElement('div');
+                    messageContent.className = 'message-content';
+                    messageContent.innerHTML = ''; // Start empty, will be filled via streaming
+                    
+                    // Remove typing indicator
+                    removeTypingIndicator();
+                    
+                    // Tambahkan icon copy untuk AI messages
+                    const copyIcon = document.createElement('div');
+                    copyIcon.className = 'copy-icon';
+                    copyIcon.innerHTML = '<i class="fas fa-copy"></i>';
+                    copyIcon.title = 'Copy message';
+                    
+                    messageContent.appendChild(copyIcon);
+                    messageDiv.appendChild(messageContent);
+                    chatContainer.appendChild(messageDiv);
+                    
+                    // Scroll to bottom
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    
+                    let fullText = '';
+                    
+                    try {
+                        // Persiapkan messages untuk dikirim ke API dengan innate instruction
+                        const modelLabel = /gpt-5/i.test(activeModel.id)
+                            ? 'GPT-5 Chat'
+                            : (localStorage.getItem('selectedModelName') || 'model ini');
+                        const systemMessage = {
+                            role: "system",
+                            content: `Gunakan emoticon hanya jika merasa sangat perlu dan relevan. Jangan berlebihan atau terlalu banyak menggunakan emoji. Prioritaskan konten yang berkualitas daripada dekorasi emoji.\n\nIdentitas: Jika ditanya atau perlu menyebut model, sebutkan sesuai model aktif: ${modelLabel}. Jangan menyebut diri sebagai GPT-4.\n\nGaya respons: Jangan menawarkan follow-up atau ajakan proaktif (mis. “Kalau mau, aku bisa…”, “Mau aku buatin…?”, “Mau saya buatkan…?”) kecuali pengguna MEMINTA secara eksplisit. Fokus jawab pertanyaan yang diminta saja, tanpa promosi layanan tambahan. Jika perlu klarifikasi, ajukan SATU pertanyaan singkat, bukan daftar opsi.`
+                        };
+                        
+                        const messages = [
+                            systemMessage,
+                            ...currentSession.messages.map(msg => ({
+                                role: msg.role === 'ai' ? 'assistant' : 'user',
+                                content: msg.content
+                            }))
+                        ];
+                        
+                        // Log messages untuk debugging
+                        console.log("Sending messages to API:", messages);
+                        console.log("Active model:", activeModel);
+                        
+                        // Tentukan URL dan headers berdasarkan provider
+                        let apiUrl, headers;
+                        if (activeModel.provider === 'openai') {
+                            apiUrl = 'https://api.openai.com/v1/chat/completions';
+                            headers = {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${activeModel.apiKey}`
+                            };
+                        } else {
+                            apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
+                            headers = {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${activeModel.apiKey}`,
+                                'HTTP-Referer': window.location.href,
+                                'X-Title': 'Tanya OmJin'
+                            };
+                        }
+                        
+                        // API request with streaming
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: headers,
+                            body: JSON.stringify({
+                                model: activeModel.id,
+                                messages: messages,
+                                stream: true // Enable streaming
+                            })
+                        });
+                        
+                        // Ensure response is ok
+                        if (!response.ok) {
+                            const errorData = await response.json().catch(e => ({ error: { message: 'Failed to parse error response' } }));
+                            throw new Error(`API error: ${errorData.error?.message || response.statusText}`);
+                        }
+                        
+                        // Get reader for reading stream
+                        const reader = response.body.getReader();
+                        currentReader = reader; // Simpan referensi reader
+                        const decoder = new TextDecoder('utf-8');
+                        let buffer = '';
+                        
+                        // Function to process stream data
+                        async function readStream() {
+                            try {
+                                while (true) {
+                                    const { done, value } = await reader.read();
+                                    
+                                    if (done) {
+                                        // All data has been read
+                                        break;
+                                    }
+                                    
+                                    // Decode chunk data
+                                    buffer += decoder.decode(value, { stream: true });
+                                    
+                                    // Process buffer to find complete lines
+                                    const lines = buffer.split('\n');
+                                    buffer = lines.pop(); // Save incomplete data
+                                    
+                                    for (const line of lines) {
+                                        // Skip empty lines or those starting with ':'
+                                        if (!line.trim() || line.startsWith(':')) continue;
+                                        
+                                        // Remove 'data: ' from the beginning of the line
+                                        const data = line.replace(/^data: /, '');
+                                        
+                                        // Handle '[DONE]' token
+                                        if (data === '[DONE]') continue;
+                                        
+                                        try {
+                                            // Parse JSON from data
+                                            const json = JSON.parse(data);
+                                            
+                                            // Extract token content
+                                            const content = json.choices?.[0]?.delta?.content || '';
+                                            
+                                            if (content) {
+                                                // Add token to full text
+                                                fullText += content;
+                                                
+                                                // Saring ajakan proaktif lalu render markdown
+                                                const cleaned = filterProactiveInvitations(fullText);
+                                                messageContent.innerHTML = parseMarkdown(cleaned);
+                                                
+                                                // Scroll ke bawah hanya jika autoScrollEnabled
+                                                if (autoScrollEnabled) {
+                                                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                                                }
+                                            }
+                                        } catch (error) {
+                                            console.error('Error parsing streaming data:', error, data);
+                                        }
+                                    }
+                                }
+                            } catch (streamError) {
+                                console.error('Stream reading error:', streamError);
+                                throw streamError;
+                            } finally {
+                                // Make sure we close the reader
+                                try {
+                                    await reader.cancel();
+                                } catch (cancelError) {
+                                    console.error('Error cancelling reader:', cancelError);
+                                }
+                                currentReader = null; // Hapus referensi reader
+                            }
+                            
+                            // Ensure we update with final content after streaming completes
+                            const finalCleaned = filterProactiveInvitations(fullText);
+                            messageContent.innerHTML = parseMarkdown(finalCleaned);
+                            
+                            // Re-append copy icon setelah content diupdate
+                            messageContent.appendChild(copyIcon);
+                            
+                            // Tambahkan event listener untuk copy functionality
+                            copyIcon.addEventListener('click', function() {
+                                navigator.clipboard.writeText(fullText).then(() => {
+                                    // Ubah icon sementara untuk feedback
+                                    copyIcon.innerHTML = '<i class="fas fa-check"></i>';
+                                    copyIcon.classList.add('copied');
+                                    
+                                    // Kembalikan icon setelah 2 detik
+                                    setTimeout(() => {
+                                        copyIcon.innerHTML = '<i class="fas fa-copy"></i>';
+                                        copyIcon.classList.remove('copied');
+                                    }, 2000);
+                                }).catch(err => {
+                                    console.error('Failed to copy text: ', err);
+                                    // Fallback untuk browser yang tidak support clipboard API
+                                    const textArea = document.createElement('textarea');
+                                    textArea.value = fullText;
+                                    document.body.appendChild(textArea);
+                                    textArea.select();
+                                    document.execCommand('copy');
+                                    document.body.removeChild(textArea);
+                                    
+                                    // Feedback visual
+                                    copyIcon.innerHTML = '<i class="fas fa-check"></i>';
+                                    copyIcon.classList.add('copied');
+                                    setTimeout(() => {
+                                        copyIcon.innerHTML = '<i class="fas fa-copy"></i>';
+                                        copyIcon.classList.remove('copied');
+                                    }, 2000);
+                                });
+                            });
+                            
+                            // Gunakan fungsi scrollToBottom
+                            scrollToBottom();
+                            
+                            // Add AI message to current session with role 'ai'
+                            currentSession.messages.push({
+                                role: 'ai',
+                                content: finalCleaned
+                            });
+                            
+                            // Save session to localStorage
+                            saveSessions();
+                            
+                            // Re-enable chat input after streaming completes
+                            toggleChatInput(true);
+                            
+                            // Generate AI title if this is the first exchange
+                            if (currentSession.messages.length === 2) {
+                                generateAITitle();
+                            }
+                        }
+                        
+                        // Start reading stream
+                        await readStream();
+                        
+                    } catch (error) {
+                        console.error('Error calling API:', error);
+                        const errorDetail = (error && error.message) ? error.message : String(error || 'Unknown error');
+                        const friendlyMessage = `Maaf, terjadi kesalahan dalam menghubungi API. Silakan coba lagi nanti. (Detail: ${errorDetail})`;
+                        messageContent.textContent = friendlyMessage;
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                        
+                        // Add error message to session
+                        currentSession.messages.push({
+                            role: 'ai',
+                            content: friendlyMessage
+                        });
+                        saveSessions();
+                        
+                        // Re-enable chat input on error
+                        toggleChatInput(true);
+                    }
+                    
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    removeTypingIndicator();
+                    addMessageToUI("Maaf, terjadi kesalahan dalam memproses permintaan Anda.", 'ai');
+                    
+                    // Add error message to session
+                    currentSession.messages.push({
+                        role: 'ai',
+                        content: "Maaf, terjadi kesalahan dalam memproses permintaan Anda."
+                    });
+                    saveSessions();
+                }
+            }
+            
+            // Filter kalimat ajakan/proaktif yang tidak diinginkan
+            function filterProactiveInvitations(text) {
+                if (!text) return text;
+                const patterns = [
+                    /\b(jika\s*kamu\s*mau|kalau\s*mau)\b[\s\S]*?\.?$/gim,
+                    /\b(mau\s+aku|mau\s+saya)\b[\s\S]*?\?$/gim,
+                    /\b(apakah\s*(anda|kamu)\s*ingin)\b[\s\S]*?\?$/gim,
+                    /\b(aku|saya)\s+bisa\s+.*?\?$/gim
+                ];
+                let result = text;
+                // Hapus baris/kalimat yang cocok
+                const lines = result.split(/\n+/);
+                const kept = lines.filter(line => !patterns.some(re => re.test(line)));
+                result = kept.join('\n');
+                return result;
+            }
+
+            // Fungsi untuk mengkonversi markdown menjadi HTML
+            function parseMarkdown(text) {
+                // Escape HTML tags untuk keamanan
+                text = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+                // Markdown untuk tabel (sederhana): deteksi garis header |---| dan baris tabel
+                // Proses blok tabel sebelum mengganti newline jadi <br>
+                text = text.replace(/(?:^|\n)(\|.*\|)\n(\|\s*:?-+:?\s*\|.*\|)\n((?:\|.*\|\n?)+)/g, function(_, headerLine, separatorLine, rowsBlock) {
+                    const headers = headerLine.trim().slice(1, -1).split('|').map(h => h.trim());
+                    const rows = rowsBlock.trim().split(/\n/).map(r => r.trim().slice(1, -1).split('|').map(c => c.trim()));
+                    let html = '<table><thead><tr>';
+                    headers.forEach(h => { html += `<th>${h}</th>`; });
+                    html += '</tr></thead><tbody>';
+                    rows.forEach(cols => {
+                        html += '<tr>' + cols.map(c => `<td>${c}</td>`).join('') + '</tr>';
+                    });
+                    html += '</tbody></table>';
+                    return '\n' + html + '\n';
+                });
+                
+                // Markdown untuk code blocks (```)
+                text = text.replace(/```([\s\S]*?)```/g, function(match, p1) {
+                    return '<pre><code>' + p1 + '</code></pre>';
+                });
+                
+                // Markdown untuk inline code (`)
+                text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+                
+                // Markdown untuk bold (**)
+                text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                
+                // Markdown untuk italic (*)
+                text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                
+                // Markdown untuk link [text](url)
+                text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+                
+                // Markdown untuk headers (# Header)
+                text = text.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+                text = text.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+                text = text.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+                text = text.replace(/^#### (.*$)/gm, '<h4>$1</h4>');
+                
+                // Tidak menggabungkan numbered heading dengan konten penjelasan
+                // Biarkan struktur asli: "1. Judul 📈\nPenjelasan" tetap terpisah
+                
+                // Markdown untuk unordered list (daftar tidak bernomor)
+                let unorderedListMatches = text.match(/(?:^\s*[\-\+\*]\s+.*$\n?)+/gm);
+                if (unorderedListMatches) {
+                    for (let match of unorderedListMatches) {
+                        // Buat daftar tidak bernomor HTML yang benar
+                        let listItems = match.split(/\n/).filter(line => line.trim());
+                        let htmlList = '<ul>';
+                        for (let item of listItems) {
+                            let itemText = item.replace(/^\s*[\-\+\*]\s+(.*)$/, '$1');
+                            htmlList += `<li>${itemText}</li>`;
+                        }
+                        htmlList += '</ul>';
+                        
+                        // Ganti seluruh blok teks dengan daftar HTML
+                        text = text.replace(match, htmlList);
+                    }
+                }
+                
+                // Markdown untuk blockquotes
+                text = text.replace(/^\> (.*$)/gm, '<blockquote>$1</blockquote>');
+                text = text.replace(/<\/blockquote><blockquote>/g, '<br>');
+
+                // Markdown untuk horizontal rule (---) di baris sendiri, sebelum konversi <br>
+                text = text.replace(/^\s{0,3}---\s*$/gm, '<hr>');
+                
+                // Mengubah baris baru menjadi <br>, tapi hilangkan multiple <br> berturut-turut
+                text = text.replace(/\n/g, '<br>');
+                
+                // Kembalikan spacing normal - hilangkan hanya multiple <br> berlebihan
+                text = text.replace(/(<br>){3,}/g, '<br><br>');
+
+                // Rapikan <hr>: hilangkan <br> berlebih di sekitar <hr>
+                text = text.replace(/(<br>){2,}<hr>/g, '<br><hr>');
+                text = text.replace(/<hr>(<br>){2,}/g, '<hr><br>');
+
+                // Pastikan ada satu baris kosong sebelum judul bernomor berikutnya (e.g., sebelum "2. ...", "3. ...")
+                // 1) Simpan yang sudah punya dua <br> agar tidak diubah
+                text = text.replace(/<br><br>(\d+\.\s)/g, '%%BR2%%$1');
+                // 2) Ubah yang hanya punya satu <br> sebelum nomor menjadi dua <br>
+                text = text.replace(/<br>(\d+\.\s)/g, '<br><br>$1');
+                // 3) Kembalikan placeholder
+                text = text.replace(/%%BR2%%/g, '<br><br>');
+                
+                return text;
+            }
+            
+            function addTypingIndicator() {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message message-ai';
+                messageDiv.id = 'typing-indicator';
+                
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content typing-indicator';
+                messageContent.innerHTML = '<span></span><span></span><span></span>';
+                
+                messageDiv.appendChild(messageContent);
+                chatContainer.appendChild(messageDiv);
+                
+                // Scroll to bottom jika auto-scroll aktif
+                if (autoScrollEnabled) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            }
+            
+            function removeTypingIndicator() {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            // Tambahkan CSS untuk pesan system
+            const systemMessageStyle = document.createElement('style');
+            systemMessageStyle.textContent = `
+                .message-system {
+                    justify-content: center;
+                }
+                
+                .message-system .message-content {
+                    background-color: #f7f7f7;
+                    color: #666;
+                    font-size: 12px;
+                    padding: 5px 12px;
+                    border-radius: 12px;
+                }
+            `;
+            document.head.appendChild(systemMessageStyle);
+
+            // Sidebar toggle functionality
+            const sidebarToggle = document.querySelector('.sidebar-toggle');
+            const mainContent = document.querySelector('.main-content');
+            
+            sidebarToggle.addEventListener('click', function() {
+                const sidebar = document.querySelector('.sidebar');
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                
+                // Update icon
+                const icon = this.querySelector('i');
+                if (sidebar.classList.contains('collapsed')) {
+                    icon.classList.remove('fa-chevron-left');
+                    icon.classList.add('fa-chevron-right');
+                } else {
+                    icon.classList.remove('fa-chevron-right');
+                    icon.classList.add('fa-chevron-left');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
